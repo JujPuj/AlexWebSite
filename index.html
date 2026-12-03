@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture</title>
+<style>
+/*
+VOICE: nothing but the picture
+IDEA: a photo that starts multiplying
+PICTURE: the photo, full screen, then a growing grid of copies
+COLOUR and TYPE: black edges, no text
+LAYOUT: one full-viewport stage
+*/
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:fixed;inset:0;display:grid;gap:0;transform-origin:50% 50%;
+  transition:transform .55s cubic-bezier(.65,0,.35,1)}
+#stage img{width:100%;height:100%;object-fit:cover;display:block;min-width:0;min-height:0}
+#stage.out{transform:scale(.5)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+{
+const stage=document.getElementById('stage');
+const src='photo.jpg';
+let n=1;
+const render=()=>{
+  stage.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  stage.style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;
+  stage.innerHTML=Array.from({length:n*n},()=>`<img src="${src}" alt="">`).join('');
+};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const loop=async()=>{
+  await wait(3000);
+  for(;;){
+    stage.classList.add('out');      // zoom out
+    await wait(600);
+    stage.classList.remove('out');   // zoom back in
+    await wait(600);
+    n=n>=16?1:n*2;                   // duplicate: 1 → 4 → 16 → 64 → 256, then start over
+    render();
+    await wait(400);
+  }
+};
+render();
+loop();
+}
+</script>
+</body>
+</html>
